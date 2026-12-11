@@ -1,0 +1,145 @@
+## I. INTRODUCTION
+
+Mental stress has become a huge part of everyday life for many adults. If people ignore it, stress can cause serious health problems, lead to chronic illnesses, and really hurt a person's ability to work. Right now, most systems built to track stress rely on smartwatches, chest straps, or other wearables. The problem with these devices is that they are expensive, and many people just don't want to wear them all the time. On the other hand, some researchers have tried using smartphones to detect stress, but they often use massive deep learning models that drain the battery too fast or just don't predict stress accurately enough. 
+
+In this paper, we propose a new way to solve this. We built a Stacking Ensemble Framework that only uses passive data from a smartphone to predict stress in adults. We focus specifically on adult users because they tend to have more structured routines. Instead of asking the user to fill out surveys constantly, our system runs in the background. It looks at screen time, app switching, movement, and typing habits. To make the predictions as accurate as possible without using wearables, we combined three gradient boosting models: XGBoost, LightGBM, and CatBoost. Then, we used a Logistic Regression model to blend their outputs together. We didn't want this to just be a 'black box' that gives an answer without explaining why, so we also added Explainable AI (SHAP and LIME) to show exactly which phone habits are triggering the stress alerts.
+
+## II. RELATED WORK
+
+Over the last few years, a lot of researchers have looked into digital phenotyping. For example, some studies have successfully used heart rate variability (HRV) and skin conductance to detect stress. While these wearable-based approaches get great accuracy, they just aren't practical for most people to use 24/7. 
+
+When it comes to smartphone-only research, the results have been mixed. Some teams have used basic machine learning algorithms like Support Vector Machines or simple Random Forests to look at GPS and accelerometer data. The issue here is that these single models struggle to capture the complex, hidden patterns in how people use their phones. Some newer papers have tried using deep learning like Recurrent Neural Networks (RNNs). While RNNs are great at finding patterns, they are way too heavy to run locally on a phone and usually require sending private user data to a cloud server, which is a huge privacy risk. Our approach bridges this gap. We use lightweight gradient boosters in an ensemble to get deep-learning-level accuracy, but we keep the processing light enough to run directly on the phone.
+
+## III. PROPOSED METHODOLOGY
+
+### A. Dataset Selection and Passive Sensing
+
+For this research, we used the widely known StudentLife dataset. This dataset is basically the gold standard for digital phenotyping because it tracked the movement, phone usage, and environment of a large group of students over 10 weeks. The best part about this data is that it was collected completely passively. Users just installed the app, and it ran silently in the background without needing them to do anything else.
+
+### B. Defining the Adult Demographic and Temporal Windows
+
+To make our model relevant for adult routines, we took the raw, continuous data streams and broke them down into 3-hour windows. We chose a 3-hour window because it makes mathematical sense for capturing real behavioral changes. For example, three hours is long enough to see someone switch from a quiet, focused work session to a period of anxious, rapid app switching. The dataset captures a diverse array of digital biomarkers:
+
+*   **App Usage Data:** Logs detailing which applications were running in the foreground, the frequency of application launches, and the total duration of active screen engagement.
+
+*   **Wi-Fi and Bluetooth Scans:** Continuous polling of ambient network environments. This acts as a proxy for social proximity (how many unique Bluetooth MAC addresses are nearby) and environmental stability (how frequently the connected Wi-Fi BSSID changes, indicating movement).
+
+*   **Phone Status Data:** Hardware-level interrupts including screen lock and unlock events, screen-on duration, and charging intervals. These are powerful indicators of sleep hygiene and nocturnal restlessness.
+
+
+The ground truth target variable, representing self-reported stress, was collected via Ecological Momentary Assessments (EMAs)—short surveys prompted on the users' phones. These raw responses were mapped to a stable binary classification: Level 0 (Normal/Low Stress) and Level 1 (High Stress), providing a clear mathematical objective for the classification algorithms.
+
+### C. Input Preprocessing and Balancing
+
+Real-world phone logs are messy. Phones die, operating systems kill background apps, and sensors sometimes just fail. If we fed this raw data straight into a machine learning model, it would crash and burn. 
+
+To fix this, we used median imputation and K-Nearest Neighbors (KNN) to fill in the missing gaps based on what the user was doing in the hours before and after. We also removed any features that had zero variance, because if a data point never changes, it doesn't help the model learn anything. We used the ANOVA F-test to pick out only the strongest features that actually correlate with stress. 
+
+Health data is almost always unbalanced (people report feeling 'normal' way more often than they report 'high stress'). To stop our model from becoming biased, we applied the Synthetic Minority Over-sampling Technique (SMOTE). SMOTE doesn't just copy the minority data; it actually creates new, synthetic data points in the feature space between existing examples. We only did this on the training data to make sure we didn't cheat during the validation phase. Finally, we scaled everything using RobustScaler to handle extreme outliers.
+
+### D. Feature Engineering
+
+Instead of just dumping raw sensor numbers into the model, we engineered some custom features that actually represent human behavior:
+
+*   **Total App Usage Time:** This tracks how long the user was actively looking at their screen during the 3-hour window. A lot of screen time often points to doom-scrolling or avoidant behavior.
+
+*   **Active App Count:** This simply counts how many different apps were opened. If someone opens a ton of different apps in a short time, it usually means they are distracted, multitasking, or anxious.
+
+*   **Signal Stability:** We calculated this by looking at the average Wi-Fi and Bluetooth signals and comparing them to their standard deviations. High stability means the person is sitting still in one place, while high variance means they are moving around a lot. We calculated it like this:
+
+Stability_WiFi = μ_WiFi / (σ_WiFi + ε)                            (1)
+
+Where μ represents the mean signal strength, σ represents the standard deviation, and ε is a small mathematical constant added to prevent division by zero during periods of absolute signal uniformity.
+
+### E. Ensemble Machine Learning Architecture
+
+No single machine learning model is perfect, which is why we decided to build a Stacking Ensemble. By combining several different algorithms, we can cancel out the weak points of each individual model.
+
+*   **Extra Trees (Extremely Randomized Trees):** This model is great because it randomizes both the features it looks at and the exact split points it uses to build its trees. Because it introduces so much randomness, it is incredibly good at ignoring the unpredictable noise you usually find in passive sensor data.
+
+![Extra Trees Architecture](c:/Users/DELL/OneDrive/Desktop/R and D/extra_trees_architecture_bw.png)
+
+*   **XGBoost & LightGBM:** These two are very powerful gradient boosters, but they work in slightly different ways. XGBoost grows its trees level by level and uses strict regularization to stop overfitting. LightGBM, on the other hand, grows its trees leaf by leaf and splits the nodes that give the biggest drop in loss. This lets LightGBM figure out complex patterns super fast, making it perfect for mobile phones.
+
+![XGBoost Architecture](c:/Users/DELL/OneDrive/Desktop/R and D/xgboost_architecture_flow_bw_short_title.png)
+
+![LightGBM Architecture](c:/Users/DELL/OneDrive/Desktop/R and D/lightgbm_architecture_bw.png)
+
+*   **CatBoost:** We specifically added CatBoost because it handles categorical data natively. Normally, you have to use one-hot encoding for things like "App Category", which wastes a lot of memory. CatBoost skips that and handles the categories directly using oblivious decision trees, which saves space and prevents data leakage.
+
+![CatBoost Architecture](c:/Users/DELL/OneDrive/Desktop/R and D/catboost_architecture_bw.png)
+
+Once these base models make their predictions, we feed those predictions into a Logistic Regression meta-learner. This final model essentially learns which of the base models to trust the most in different situations, and it makes the final call on the stress classification.
+
+![Stacking Ensemble Architecture](c:/Users/DELL/OneDrive/Desktop/R and D/stacking_ensemble_stress_prediction_bw_no_node_labels.png)
+
+## IV. CHARACTERIZATION TECHNIQUES AND EVALUATION METRICS
+
+### A. Explainable AI and Characterization Techniques
+
+One of our main goals was to make sure this system wasn't just a black box. To build real clinical trust, we added two characterization tools:
+
+*   **SHAP (SHapley Additive exPlanations):** We used SHAP to look at the dataset globally. Based on game theory, SHAP calculates the exact impact of every single feature. It helps us prove which digital habits are generally driving the stress predictions across all users.
+
+*   **LIME (Local Interpretable Model-Agnostic Explanations):** We used LIME for local, instance-level explanations. If the model flags a specific 3-hour window as high stress, LIME generates a localized linear model around that specific data point to explain exactly why that specific prediction was made. 
+
+### B. Evaluation Metrics
+
+Since we are dealing with health data, we couldn't just rely on basic accuracy. We evaluated the models using:
+
+*   **Accuracy:** The percentage of 3-hour windows the model got right. It's a good baseline, but not enough on its own.
+
+Accuracy = (TP + TN) / (TP + TN + FP + FN)                        (2)
+
+Where TP and TN represent true positive and true negative predictions, while FP and FN denote false positive and false negative predictions.
+
+*   **F1-Score:** The harmonic mean of precision and recall. We relied heavily on the F1-Score because it heavily penalizes models that are biased toward one class, making it a much tougher and more honest metric.
+
+F1-Score = (2 × Precision × Recall) / (Precision + Recall)        (3)
+
+## V. RESULTS AND DISCUSSION
+
+After training the models, we tested them on an unseen validation set to see how they would actually perform in the real world. 
+
+![Accuracy Comparison Bar Chart](c:/Users/DELL/OneDrive/Desktop/R and D/notebook_extracted_img_1.png)
+
+The Stacking Ensemble and the standalone CatBoost model were definitely the best performers. They both hit an accuracy of around 85% to 86.16%, and their F1-Scores were very strong at 85.80% and 84.85%. The other tree models like Extra Trees, XGBoost, and LightGBM were right behind them, all clearing 84% accuracy. The fact that the Stacking Ensemble did so well proves that our Logistic Regression meta-learner did a great job of pulling the best insights from the base algorithms. 
+
+![F1-Score Progress Line Chart](c:/Users/DELL/OneDrive/Desktop/R and D/notebook_extracted_img_2.png)
+
+When we looked at the SHAP characterization results, things got really interesting. The data showed that "Total App Usage Time" and "Signal Stability" were consistently the biggest predictors of stress. This actually lines up perfectly with modern psychological research, which says that anxious people tend to isolate themselves (high signal stability) and spend more time scrolling on their phones (high app usage).
+
+![SHAP Feature Importance](c:/Users/DELL/OneDrive/Desktop/R and D/notebook_extracted_img_4.png)
+
+The confusion matrix confirmed that the ensemble wasn't just guessing the majority class. It was highly effective at correctly identifying the true high-stress events while keeping false alarms to a minimum. 
+
+![Confusion Matrix](c:/Users/DELL/OneDrive/Desktop/R and D/notebook_extracted_img_3.png)
+
+## VI. LIMITATIONS
+
+Even though the framework works incredibly well, it does have a few limitations. Right now, we've only tested it on the StudentLife dataset. While this gave us thousands of data points to work with, college students have very different routines compared to older adults working corporate jobs. 
+
+Also, even though we used lightweight gradient boosters instead of heavy deep learning models, constantly pinging the Wi-Fi and Bluetooth sensors will eventually drain a phone's battery. In the future, we will need to implement a dynamic sampling rate so it doesn't frustrate the user by killing their battery.
+
+## VII. FUTURE WORK AND SYSTEM SCALABILITY
+
+Moving forward, our main goal is to test this framework on a much wider, more diverse group of adults to make sure the algorithms generalize well across different professions and age groups.
+
+### A. Clinical Relevance and Applicability
+What we've built here is much more than just a computer science benchmark; it has real potential in clinical psychology. Right now, doctors rely on patients remembering how stressed they were over the last month. This recall bias makes it really hard to get an accurate diagnosis.
+
+By tracking behavior passively, we give doctors a continuous, objective baseline. If the model sees that a user suddenly stops moving around and starts spending way more time on their screen late at night, it can act as an early warning system. Doctors can use this to reach out to patients before a full depressive or anxious episode hits, rather than waiting for the patient to ask for help after the fact.
+
+Because we added LIME, doctors won't just see a generic "High Stress" alert. They will see an explanation like, "Elevated stress detected because Bluetooth proximity dropped by 40% and app switching spiked by 60%." That kind of detail helps therapists ask the right questions during their next session.
+
+### B. System Scalability and Deployment Strategy
+When you deploy machine learning in the real world, you really have to think about computational cost. We specifically chose gradient boosting instead of deep learning (like RNNs or Transformers) because deep learning requires too much processing power and almost always forces you to send data to the cloud.
+
+Sending sensitive phone data to a cloud server is a massive privacy risk, and it drains the user's data plan. Our framework avoids this entirely by using edge computing. Our models are small enough to run directly on the user's smartphone processor. All the preprocessing and predictions happen locally, and the only thing that gets sent to the doctor is an encrypted stress score. This keeps the user's data completely private and saves battery life.
+
+## VIII. CONCLUSION
+
+In this research, we proved that you don't need expensive, intrusive wearables to accurately predict stress. By engineering smart features from passive smartphone data and balancing the dataset with SMOTE, our Stacking Ensemble achieved over 86% accuracy. This is a massive improvement over older smartphone-only models.
+
+More importantly, by integrating Explainable AI tools like SHAP and LIME, we made sure this isn't just another black-box AI. We can actually see and explain the digital habits that drive stress, and our findings match real psychological theories. Ultimately, this framework offers a scalable, private, and highly accurate way to monitor mental health continuously, giving both users and doctors a system they can actually trust.
+

@@ -1,0 +1,6 @@
+{
+    "git.ignoreLimitWarning": true,
+    "workbench.editorAssociations": {
+        "*.pdf": "pdf.preview"
+    }
+}

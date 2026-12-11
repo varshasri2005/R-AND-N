@@ -1,0 +1,403 @@
+--- Page 21 ---
+11 
+ 
+Features of Google Colab 
+• Free GPU and TPU Access: Offers free access to NVIDIA GPUs and Google TPUs 
+for training complex ensemble and gradient boosting models efficiently.  
+• Cloud-Based Execution: Runs notebooks on Google’s servers, reducing 
+dependency on local computing power when processing large behavioral datasets.  
+• Preinstalled Libraries: Comes with popular Python libraries for machine learning, 
+data analysis, and visualization pre-configured.  
+• Easy Collaboration: Allows multiple users to edit and comment on the same 
+notebook in real time, similar to Google Docs.  
+• Seamless Integration with Google Drive: Automatically saves and syncs 
+notebooks to Google Drive for easy storage and sharing of sensor data.  
+• Code and Output Sharing: Users can share notebooks via links or export them in 
+multiple formats (e.g., .ipynb, .pdf).  
+• Interactive Visualizations: Supports interactive plots directly within notebooks, 
+which is essential for rendering detailed SHAP and LIME summary plots.  
+• GPU Runtime Switching: Allows users to easily switch between CPU and GPU 
+runtimes to accelerate the training of algorithms like CatBoost.  
+Google Colab is used because it provides a free cloud-based environment for running 
+Python code. It offers GPU support for faster training of ensemble machine learning 
+models. No installation is required, making it accessible from any device with internet 
+access. Colab allows seamless collaboration and notebook sharing among team 
+members. It integrates easily with Google Drive, enabling secure storage and retrieval of 
+project files and behavioral datasets. 
+ 
+ 
+--- Page 22 ---
+12 
+ 
+ 
+CHAPTER 4 
+PROPOSED METHODOLOGY 
+4.1 INTRODUCTION 
+The proposed system presents an advanced framework for non-intrusive smartphone-
+based stress prediction that integrates passive sensing data, optimized machine learning 
+techniques, and Explainable AI (XAI). It utilizes the StudentLife dataset, capturing 
+behavioral and contextual data through continuous smartphone usage across consecutive 3-
+hour temporal windows. The collected sensor data—including application usage, Bluetooth 
+interactions, and Wi-Fi stability—is preprocessed and enriched to create a comprehensive 
+behavioral profile that captures the user's daily habits and environmental context without 
+relying on intrusive physiological sensors. 
+The predictive pipeline incorporates multiple modelling layers to ensure accuracy and 
+robustness. Individual machine learning models like Extra Trees, LightGBM, XGBoost, and 
+CatBoost handle high-dimensional and complex behavioral data. To achieve state-of-the-art 
+performance, a Stacking Ensemble method combines the strengths of these base learners 
+using an advanced Multi-Layer Perceptron (MLP) neural network as a meta-learner, 
+improving prediction stability and generalization. 
+To ensure clinical and user-level interpretability, SHAP (SHapley Additive Explanations) 
+and LIME (Local Interpretable Model-agnostic Explanations) are used to identify key 
+behavioral patterns influencing the model’s predictions. This integrated approach enhances 
+predictive accuracy, explainability, and reliability for modeling dynamic human stress levels 
+in everyday environments. 
+4.2 PHASES OF THE WORK 
+• Dataset Description 
+• Architecture Design 
+• Data Preprocessing 
+--- Page 23 ---
+13 
+ 
+• Feature Engineering 
+• Model Development 
+• Explainability and Insights 
+• Model Evaluation 
+4.2.1 Dataset Description 
+This research utilizes the publicly available StudentLife Dataset, which contains 
+continuous passive sensing logs and self-reported surveys from 48 students monitored over 
+a 10-week academic term. It includes passively sensed features aggregated into 3-hour 
+windows. 
+• App Usage Data: Captures the active running time and launch frequency of installed 
+applications. 
+• Wi-Fi & Bluetooth Scans: Logs surrounding network frequencies, reflecting 
+environmental stability and social proximity. 
+• Phone Status Data: Tracks screen lock/unlock events, screen-on time, and charging 
+intervals, indicating sleep or interaction patterns. 
+• Call & Audio Logs: Captures anonymized logs of communication and ambient noise 
+levels. 
+• Target Variable (Stress): The self-reported stress levels are mapped to a highly 
+stable target classification (Low Stress, High Stress), providing a granular 
+representation of the user's mental state. 
+Table 4.1 Sample Dataset (Behavioral & Contextual Metrics) 
+ 
+User 
+ 
+stdRunning_apps 
+ 
+stdActivities 
+ 
+ 
+rest_time 
+ 
+Level 
+u19 
+0.0 
+0.0 
+1364118946 
+5 
+u19 
+0.8559815433265622 
+0.7627325916002988 
+1364680845 
+3 
+u19 
+0.6563669781935203 
+0.5961089765719733 
+1364369004 
+3 
+u19 
+0.806876044413856 
+0.6317179743110046 
+1364589262 
+3 
+u19 
+0.7061878636037996 
+0.7259118761585679 
+1364412535 
+3 
+ 
+--- Page 24 ---
+14 
+ 
+4.2.2 Architecture Design 
+The architecture of the proposed Smartphone-Based Stress Level Prediction system 
+is designed to capture non-linear behavioral dynamics influencing human stress. The 
+architectural flow consists of multiple interconnected stages that together form an end-to-
+end predictive framework. 
+The process begins with data ingestion, where the 3-hour temporal window matrix 
+(StudentLife dataset) is loaded. The raw sensor data undergoes rigorous data cleaning to 
+filter out incomplete user records and duplicate entries. 
+Next, the feature engineering and selection phase refines the dataset. Statistical 
+methods like Variance Thresholding and ANOVA F-tests extract the most relevant predictive 
+features, while new interaction metrics (e.g., total app usage time, Wi-Fi stability) are 
+engineered. The dataset is then split into training and testing subsets using stratified sampling 
+to preserve the class distribution. 
+The model training stage incorporates data balancing and robust scaling. SMOTE 
+(Synthetic Minority Over-sampling Technique) oversamples the minority stress classes, and 
+RobustScaler standardizes the input variables to minimize outlier distortion. Multiple 
+predictive models—Extra Trees, LightGBM, XGBoost, and CatBoost—are trained 
+independently to learn behavioral patterns. These form the base of a Stacking Ensemble, 
+which utilizes a Deep Learning component (MLP) to finalize predictions. 
+Finally, the evaluation phase assesses the model’s effectiveness using metrics like 
+Accuracy and F1-Score. To ensure interpretability, Global (SHAP) and Local (LIME) 
+explainability techniques are applied to identify influential features contributing to stress 
+predictions. 
+--- Page 25 ---
+15 
+ 
+ 
+ 
+Figure 4.1. Architecture Design 
+4.2.3 Data Preprocessing 
+The data preprocessing phase is a vital step in preparing the complex, high-
+dimensional smartphone sensor dataset for analysis and modeling. It involves cleaning and 
+transforming raw data to ensure consistency and quality. 
+ 
+--- Page 26 ---
+16 
+ 
+Missing values are addressed via median imputation. Constant and quasi-constant 
+sensor parameters, which do not provide predictive value, are removed using Variance 
+Thresholding (set to a 0.001 threshold). Feature selection is then applied using the ANOVA 
+F-test statistic to extract the top features most strongly correlated with the stress target. 
+To handle the inherent imbalance in real-world stress data (where low stress instances 
+dominate), SMOTE is applied exclusively to the training dataset. This generates synthetic 
+samples for the minority stress classes along the line segments joining k-nearest neighbors, 
+preventing the models from becoming biased toward the majority class. 
+Additionally, normalization using RobustScaler (which uses the median and 
+interquartile range) is applied to standardize the features while significantly reducing the 
+distortion caused by heavy outliers present in continuous sensor data. 
+4.2.4 Feature Engineering 
+Feature engineering plays a crucial role in enhancing the predictive capability of the 
+proposed stress prediction model. Active interaction metrics are engineered to capture the 
+user's behavioral context more effectively: 
+• Total App Usage Time: Cumulative time spent interacting with smartphone 
+applications within the 3-hour window. 
+• Active App Count: The number of unique application launches, indicating 
+multitasking or distraction levels. 
+• Wi-Fi Signal Stability: Calculated as the ratio of average Wi-Fi signal level to its 
+standard deviation to represent environmental stability.  
+ 
+ 
+StabilityWi-Fi =
+𝜇Wi-Fi
+𝜎Wi-Fi + 𝜖   
+ 
+ 
+ 
+(4.1) 
+ 
+• Bluetooth Signal Stability: Calculated similarly to Wi-Fi, representing social and 
+device proximity consistency. 
+• Wi-Fi to Bluetooth Ratio: Measures relative indoor/outdoor connectivity shifts. 
+--- Page 27 ---
+17 
+ 
+These engineered and selected features collectively provide a highly optimized and 
+comprehensive representation of behavioral patterns, serving as enriched inputs for the 
+machine learning models used in the prediction pipeline. 
+4.2.5 Model Development 
+The model development phase integrates multiple predictive approaches to capture 
+the complex and non-linear nature of human behavioral data. 
+Extra Trees Classifier Extra Trees (Extremely Randomized Trees) acts as a highly robust 
+baseline in this framework. By building multiple decision trees and explicitly randomizing 
+the selection of features and split points, it effectively handles the noise present in passive 
+sensor data. This extreme randomization significantly reduces variance and resists 
+overfitting, making it highly suitable for noisy smartphone environments. 
+ 
+Figure 4.2. Extra Trees Architecture 
+ 
+ 
+ 
+--- Page 28 ---
+18 
+ 
+Light Gradient Boosting Machine (LightGBM) LightGBM is an advanced gradient 
+boosting framework designed for high-speed and high-performance machine learning tasks. 
+It operates by building an ensemble of decision trees, where each new tree corrects errors 
+made by the previous ones. Its histogram-based binning makes it exceptionally fast and 
+efficient. LightGBM excels at modeling complex non-linear feature interactions in 
+behavioral data, identifying how subtle changes in app usage or screen time influence stress 
+transitions.
+ 
+Figure 4.3. LightGBM Architecture 
+ 
+ 
+--- Page 29 ---
+19 
+ 
+Extreme Gradient Boosting (XGBoost) XGBoost is based on the principle of additive 
+boosting, employing an optimized gradient descent algorithm and second-order Taylor 
+approximation to efficiently update model parameters. The model leverages both L1 (Lasso) 
+and L2 (Ridge) regularization to control model complexity, which is essential for reducing 
+overfitting in highly dynamic and unpredictable behavioral data. 
+ 
+Figure 4.4. XGBoost Architecture 
+ 
+ 
+ 
+--- Page 30 ---
+20 
+ 
+ 
+CatBoost CatBoost is another advanced gradient boosting algorithm that is highly effective 
+at handling diverse and categorical features inherently found in sensor data logs, contributing 
+robust predictive capabilities to the ensemble. 
+ 
+Figure 4.5. CatBoost Architecture 
+Optimized Stacked Ensemble Model (with MLP Meta-Learner) To combine the 
+strengths of all base models and achieve state-of-the-art accuracy, an advanced Stacking 
+Ensemble learning approach is employed. This meta-learning method integrates the out-of-
+fold predictions of the robust base models (Extra Trees, XGBoost, LightGBM, and 
+CatBoost) and uses a Multi-Layer Perceptron (MLP) neural network as the final estimator 
+(meta-learner). The MLP learns how to optimally weight and combine the outputs of the 
+--- Page 31 ---
+21 
+ 
+tree-based models, resolving complex boundary disputes between the stress classes to 
+generate highly reliable predictions. 
+    
+ 
+ 
+Figure 4.6. Stacking Ensemble Architecture 
+4.2.6 Explainability and Insights 
+The proposed stress prediction model emphasizes Explainable AI (XAI) to ensure 
+transparency, interpretability, and trust—critical requirements for healthcare and well-being 
+applications. 
+Global Explanations (SHAP): SHapley Additive Explanations (SHAP) is utilized to 
+analyze the contribution of each feature across the entire dataset. The SHAP analysis reveals 
+that total application usage time and active app count have the largest impacts on prediction 
+outcomes. High values are associated with an increased probability of high stress 
+classification, reflecting screen-time-based avoidance behaviors. Environmental features, 
+--- Page 32 ---
+22 
+ 
+such as Wi-Fi/Bluetooth signal stability, also carry significant classification weights, 
+demonstrating the importance of structured environments on mental well-being. 
+Local Explanations (LIME): Local Interpretable Model-agnostic Explanations 
+(LIME) is applied to provide instance-level transparency. LIME explains why a specific 3-
+hour window for a particular user was classified as "High Stress." For instance, it can 
+demonstrate that higher-than-average smartphone app usage combined with lower wireless 
+signal stability pushed a specific record into a higher stress class. Together, SHAP and LIME 
+bridge the gap between complex model outputs and human interpretability. 
+4.2.7 Model Evaluation 
+The performance of the proposed stress prediction framework is assessed using 
+multiple evaluation metrics to ensure accuracy, consistency, and reliability across models. 
+Accuracy Accuracy measures the overall correctness of predictions and is defined as:  
+ 
+ 
+StabilityWi-Fi = Accuracy =
+𝑇𝑃+ 𝑇𝑁
+𝑇𝑃+ 𝑇𝑁+ 𝐹𝑃+ 𝐹𝑁 
+  
+ 
+ 
+ 
+(4.2) 
+Where TP and TN represent true positive and true negative predictions, while FP and FN 
+denote false positive and false negative predictions. The framework achieves a high 
+benchmark accuracy, significantly outperforming traditional baselines. 
+F1-Score The F1-Score represents the harmonic mean of precision and recall, providing a 
+single metric for balanced performance.  
+ 
+ 
+F1-Score = 2 × Precision × Recall
+Precision + Recall 
+  
+ 
+ 
+ 
+(4.1) 
+This is especially important when dealing with historically imbalanced classes, confirming 
+the robustness of the SMOTE-balanced training and optimized meta-learning architecture. 
+--- Page 33 ---
+23 
+ 
+CHAPTER 5 
+RESULTS AND DISCUSSION 
+5.1 PREDICTIVE PERFORMANCE ANALYSIS 
+The performance of the machine learning models used to classify human stress 
+levels—specifically CatBoost, Extra Trees, XGBoost, LightGBM, Support Vector Machine 
+(SVM), and a Stacking Ensemble—is evaluated in this study. Table 5.1 presents the 
+experimental results obtained from these models. Each model was trained, validated, and 
+evaluated on the preprocessed StudentLife dataset to assess behavioral prediction 
+capabilities.  
+The evaluation relies on two primary metrics: Accuracy (the overall proportion of 
+correct predictions) and the F1-Score (the harmonic mean of precision and recall). In 
+behavioral datasets where users may spend a disproportionate amount of time in a baseline 
+"Low Stress" state compared to high-stress periods, the F1-Score serves as a critical 
+indicator of a model's performance by accounting for both false positives and false 
+negatives. 
+Table 5.1 Performance Analysis (Classification Metrics) 
+Model 
+Accuracy 
+F1-Score 
+CatBoost (CB) 
+86.16% 
+85.80% 
+Stacking Ensemble 
+85.12% 
+84.85% 
+Extra Trees (ET) 
+84.72% 
+83.86% 
+XGBoost (XGB) 
+84.40% 
+83.89% 
+LightGBM (LGB) 
+84.16% 
+83.62% 
+Support Vector Machine (SVM) 
+70.88% 
+59.16% 
+ 
+The table summarizes the performance of the five base models and the Stacking 
+Ensemble based on their Accuracy and F1-Score across the stress classes. Among the 
+evaluated algorithms, CatBoost demonstrated the highest standalone performance, achieving 
+--- Page 34 ---
+24 
+ 
+an accuracy of  86.16% and an F1-Score of 85.80%. This result suggests that CatBoost is 
+well-suited for capturing the complex, nonlinear relationships often found in behavioral 
+features, maintaining strong predictive performance on the evaluation data.  
+The  Stacking Ensemble also exhibited robust performance, securing second place 
+with an accuracy of  85.12% and an F1-Score of 84.85%. By aggregating the predictions 
+from multiple base models, the ensemble demonstrates an ability to maintain reliability and 
+reduce variance. The tree-based base models (Extra Trees, XGBoost, and LightGBM) all 
+performed similarly, clustering closely together with accuracies around 84%. The integration 
+of SMOTE during the preprocessing phase appears to have been effective, assisting these 
+boosting algorithms in learning the boundaries of the minority stress classes without being 
+disproportionately influenced by the majority class. 
+In contrast, the Support Vector Machine (SVM) yielded a lower accuracy of 70.88% 
+and an F1-Score of 59.16%. This performance gap suggests that the selected SVM 
+configuration was less effective for the high-dimensional, sparse behavioral features used in 
+this study, likely due to the difficulty of establishing clear decision margins in inherently 
+noisy sensor data. 
+5.2 VISUALIZATION AND COMPARATIVE ANALYSIS 
+Figure 5.1. Accuracy Comparison 
+ 
+Figure 5.1 presents a bar chart comparing the overall accuracy of the evaluated 
+machine learning models. The visualization illustrates that the boosting algorithms and the 
+--- Page 35 ---
+25 
+ 
+Stacking Ensemble offer superior predictive performance in this context. CatBoost achieves 
+the highest individual accuracy, followed closely by the Stacking Ensemble. In contrast, the 
+SVM model underperforms relative to the tree-based methods. This graphical representation 
+highlights the potential benefits of selecting gradient-based and ensemble architectures when 
+working with longitudinal human-computer interaction data. 
+Figure 5.2. F1-Score Progress 
+ 
+ 
+Figure 5.2 illustrates the F1-Score across the different classification models using a 
+line chart. The relatively consistent, elevated scores across CatBoost, the Stacking Ensemble, 
+and the other tree-based models suggest a robust ability to balance precision (minimizing 
+false alarms regarding user stress) and recall (identifying actual stress events). The lower 
+performance of the SVM model is also apparent here. The results suggest that ensemble and 
+boosting-based techniques were more effective than the selected SVM configuration for this 
+specific dataset. 
+ 
+ 
+ 
+ 

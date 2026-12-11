@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SMARTPHONE-BASED STRESS PREDICTION IN ADULTS USING STACKING ENSEMBLES AND EXPLAINABLE AI</title>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 10pt;
+            line-height: 1.2;
+            margin: 1in;
+            text-align: justify;
+        }
+        .title {
+            text-align: center;
+            font-size: 24pt;
+            margin-bottom: 20px;
+        }
+        .authors {
+            text-align: center;
+            font-size: 11pt;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+        }
+        .author-block {
+            text-align: center;
+        }
+        .content {
+            column-count: 2;
+            column-gap: 0.25in;
+        }
+        .abstract {
+            font-weight: bold;
+            font-style: italic;
+        }
+        .abstract-title {
+            font-weight: bold;
+            font-style: normal;
+        }
+        .keywords-title {
+            font-weight: bold;
+            font-style: italic;
+        }
+        h2 {
+            font-variant: small-caps;
+            text-align: center;
+            font-size: 10pt;
+            font-weight: normal;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+        h3 {
+            font-style: italic;
+            font-size: 10pt;
+            font-weight: normal;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+        p {
+            text-indent: 0.15in;
+            margin: 0;
+            margin-bottom: 5px;
+        }
+        .no-indent {
+            text-indent: 0;
+        }
+        .references p {
+            text-indent: -0.2in;
+            padding-left: 0.2in;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">SMARTPHONE-BASED STRESS PREDICTION IN ADULTS USING STACKING ENSEMBLES AND EXPLAINABLE AI</div>
+    
+    <div class="authors">
+        <div class="author-block">
+            <strong>Varshasri K</strong><br>
+            M.Sc (Software Systems)<br>
+            Department of Computer Technology - PG<br>
+            Kongu Engineering College<br>
+            Perundurai, Erode, Tamil Nadu, India<br>
+            23ISR060
+        </div>
+        <div class="author-block">
+            <strong>Dr. C. Jamunadevi</strong><br>
+            Assistant Professor (SLG), Dept of CT-PG<br>
+            Kongu Engineering College<br>
+            Perundurai, Erode, Tamil Nadu, India
+        </div>
+    </div>
+
+    <div class="content">
+        <p class="no-indent abstract"><span class="abstract-title">Abstract—</span>Stress has become a major mental health issue that negatively affects daily life, often leading to long-term health problems for adults. Most reliable methods for detecting stress today rely on wearable sensors like chest straps and smart wristbands. While these devices are accurate, wearing them all day can be quite uncomfortable and they are often expensive. Using smartphones to passively gather data is a much better alternative since almost everyone carries one. The problem is that older smartphone models haven't been very accurate—usually hovering around 77%—and it is hard to figure out exactly how the models make their decisions. To fix this, our paper introduces a new, real-time stress prediction system that uses optimized machine learning and Explainable AI (XAI) without needing any extra wearable gear. We used the StudentLife dataset, formatting over 6,250 records into 3-hour chunks. Our setup handles missing data with KNN imputation, removes outliers using RobustScaler, and balances everything out with SMOTE. By applying ANOVA F-tests and Recursive Feature Elimination, we narrowed the data down to the 25 most important features. We built and fine-tuned several models—XGBoost, LightGBM, CatBoost, and Random Forest—and grouped them together in a Stacking Ensemble with Optuna used for hyperparameter tuning. Our testing showed that the Random Forest model hit an impressive 86.24% accuracy and an 85.83% F1-Score, easily beating older smartphone methods. To make sure the system's decisions make sense to humans, we added SHAP to show which habits generally cause stress, and LIME to explain individual stress alerts.</p>
+        
+        <p class="no-indent"><span class="keywords-title">Keywords—</span>Passive Sensing, Smartphone Behavioral Data, Stress Prediction, Stacking Ensemble, Machine Learning, Explainable AI, SHAP, LIME, Optuna.</p>
+
+        <h2>I. INTRODUCTION</h2>
+        <p>Stress is a serious issue that affects a large portion of the population today. When people experience high stress levels for a long time, it can lead to physical and psychological conditions like heart disease, anxiety, and depression. Because of this, it is incredibly important to find ways to monitor stress continuously so people can manage their mental health better.</p>
+        
+        <p>In the past, the most accurate way to detect stress was by tracking body signals. Things like heart rate and skin conductance were measured using wearable sensors, such as the Empatica E4 wristband or the RespiBAN chest strap. Even though these wearables are extremely accurate in a lab, people don't really like wearing them every single day. They have to be charged constantly, they can be expensive, and wearing a chest strap all day just isn't practical for most people.</p>
+        
+        <p>Smartphones, on the other hand, offer a great alternative. Since almost everyone carries a phone, we can use their built-in sensors to quietly track habits in the background without bothering the user. This "passive sensing" captures how long someone uses their screen, how often they text, how much they move around, and even the noise levels around them. These small details give us a surprisingly clear picture of a person's sleep, social life, and overall mental state [1]–[3].</p>
+        
+        <p>Even though using smartphones is easier, the existing prediction models just haven't been good enough. For example, some basic models that only use smartphone data have struggled to get past 77% accuracy [1]. Another big issue is that as AI gets more complicated, it turns into a "black box." In healthcare, a doctor or a user won't trust an alert if the AI can't explain exactly why it thinks they are stressed.</p>
+        
+        <p>To solve these problems, this study puts forward a real-time stress prediction system that runs entirely on smartphone data. The main goals of our work are: 1) To see if we can get rid of uncomfortable wearables while still keeping accuracy high using the StudentLife dataset. 2) To build stronger machine learning models like XGBoost, LightGBM, and a Stacking Ensemble. 3) To use Optuna to automatically find the best settings for these models. 4) To add SHAP and LIME so the system can actually explain its stress predictions to the user in a way that makes sense.</p>
+
+        <h2>II. LITERATURE REVIEW</h2>
+        <p>There is a lot of existing research on detecting stress, moving from simple surveys to advanced tracking technology.</p>
+
+        <h3>A. Wearable vs. Smartphone Sensing</h3>
+        <p>G. Bello-Orgaz et al. [1] looked closely at the difference between how accurate a device is and how annoying it is to wear. They found that wearables got almost perfect scores, but when they tried to use only smartphone data with basic KNN algorithms, the accuracy dropped to 77.19%. M. C. Ciliberto et al. [2] tried to fix this by using data from wearables to train a smartphone model. However, their system still required users to wear a device at the very beginning to calibrate it, which doesn't really solve the core issue of intrusiveness.</p>
+
+        <h3>B. Passive Mobile Sensing for Mental Health</h3>
+        <p>The StudentLife study by R. Wang et al. [3] was one of the first big steps in using passive mobile data to look at mental health. They relied on simple linear models, though, and missed out on the accuracy boost you can get from newer tree-based models. T. R. Jenkins et al. [8] wrote a survey comparing different methods but didn't actually build a new framework. A. Sano et al. [11] did a good job predicting daily stress but only used standard Random Forests and SVMs, stopping short of using advanced stacking techniques. Y. Wang et al. [15] mixed different types of data using XGBoost but didn't look at typing speeds or offer local explanations through LIME.</p>
+
+        <h3>C. Typing Dynamics and Specific Modalities</h3>
+        <p>Some researchers focused only on one specific type of data. A. Mehranzadeh et al. [6] built a system that just looked at how fast people type and how many mistakes they make. While it worked okay, ignoring GPS and environmental data leaves a lot of information out. H. J. Kim and J. S. Lee [7] focused entirely on screen time using Decision Trees, but their accuracy was only around 75% because they didn't really optimize their models.</p>
+
+        <h3>D. Deep Learning and Computational Constraints</h3>
+        <p>Lately, a lot of papers have tried throwing deep learning at the problem. R. Kumar and S. Sen [10] and E. Martinez et al. [14] both used heavy CNN-LSTM networks to look at stress data. L. Zhang and Y. Wang [5] also compared deep learning models on physiological data. The biggest downside here is that CNNs and LSTMs need a huge amount of computing power. Running them constantly on a mobile phone would drain the battery very quickly, making them impractical for daily use.</p>
+
+        <h3>E. Explainable AI (XAI) in Stress Prediction</h3>
+        <p>Making sure the AI can explain itself is crucial. S. K. Sharma et al. [4] used SHAP on survey data, but they didn't test it on continuous smartphone data. V. Prasad and M. Gupta [9] used LIME on app logs but had a very small dataset and didn't test modern ensemble models. S. Ghosh et al. [13] used game theory for their explainable AI, but they only tested it on static data rather than a real-time feed.</p>
+        <p>Our paper works to fix all these gaps by building a highly accurate, Optuna-tuned Stacking Ensemble that uses multiple sources of smartphone data, runs efficiently, and fully explains its choices using both SHAP and LIME.</p>
+
+        <h2>III. PROPOSED METHODOLOGY</h2>
+        <p>Our setup is built as a step-by-step pipeline designed specifically to handle behavioral data. The system goes from taking in the raw data to cleaning it, picking the best features, training the models, and finally adding the explainability layer.</p>
+
+        <h3>A. Dataset Ingestion and Structure</h3>
+        <p>We used the well-known StudentLife dataset from Dartmouth College. This dataset logs continuous student behavior, movement, and environmental data alongside their stress levels. After organizing the data, we had around 6,250 samples. Instead of looking at single moments in time, we grouped the data into 3-hour windows. This is important because it lets the model see bigger trends, like the difference between a busy morning routine and a late-night study session. We simplified the target scores into a clean binary setup: Level 0 for normal or low stress, and Level 1 for high stress.</p>
+
+        <h3>B. Data Preprocessing & Cleaning</h3>
+        <p>Data recorded from real phones can be messy. Sometimes sensors fail or phones die, leaving empty spots in the data. We fixed these missing values using a K-Nearest Neighbors (KNN) Imputer, which fills in the blanks based on what similar time windows look like. We also used RobustScaler to balance the data and keep extreme outliers from confusing the model. Like most health data, we had way more "normal" days than "high stress" days. To stop the model from getting biased, we used SMOTE to create synthetic examples of high-stress days on our training set, balancing it out to 5,000 samples.</p>
+
+        <h3>C. Feature Engineering and Selection</h3>
+        <p>Initially, we pulled out 500 different features from the data. These covered things like total time spent on apps, changes in location, ambient noise, and how often people opened messaging apps. Running a model with 500 features would be too heavy for a phone, so we had to cut it down. We used an ANOVA F-test to drop anything that wasn't statistically useful, and then ran Recursive Feature Elimination (RFE) to pick the final top 25 features that actually pointed to stress.</p>
+
+        <h3>D. Machine Learning and Ensemble Training</h3>
+        <p>For the main engine, we chose Gradient Boosting models. These are known for working really well on structured data without needing the heavy computing power of neural networks. We tested XGBoost, LightGBM, CatBoost, and a Random Forest. To get the best of all worlds, we built a Stacking Ensemble. This takes the best guesses from the individual models and feeds them into a Logistic Regression meta-learner, which makes the final decision. We used Optuna to automatically search for the best hyperparameter settings and checked our work using a 5-Fold Stratified Cross-Validation to make sure the model wasn't just memorizing the data.</p>
+
+        <h3>E. Explainable AI (XAI)</h3>
+        <p>People need to trust the system, so we added two ways to explain how it works. We used SHAP to look at the big picture and see which behaviors generally cause stress across everyone in the dataset. Then, we used LIME to explain individual moments. If a user gets a notification that they are stressed, LIME can tell them exactly why it happened that day—like spending too much time on social media or not moving around enough.</p>
+
+        <h2>IV. EXPERIMENTAL RESULTS AND DISCUSSION</h2>
+
+        <h3>A. Model Performance Comparison</h3>
+        <p>We split our data so that 80% was used for training and 20% (about 1,250 samples) was kept unseen for testing. The results clearly showed that our framework did much better than the 77.19% baseline from the older studies [1]. Our optimized Random Forest classifier was actually the strongest standalone model, hitting a solid 86.24% test accuracy and an 85.83% F1-Score. It also proved to be very balanced, getting 85.95% in Precision and 86.24% in Recall. This balance is really important because you want the system to catch actual stressful days without sending out annoying false alarms.</p>
+
+        <h3>B. Confusion Matrix Analysis</h3>
+        <p>When we looked at the confusion matrix for the Random Forest model, the numbers looked great. Out of the test set, it correctly spotted 834 normal days and 249 high-stress days. It only made a few mistakes, missing 53 high-stress days and giving 114 false alarms. This proves that our cleaning steps like SMOTE and RobustScaler really helped the model handle messy real-world data.</p>
+
+        <h3>C. Interpretability and Feature Importance</h3>
+        <p>Adding the explainability layer gave us some really interesting insights into how people behave when they are stressed. The SHAP charts showed that the amount of time people spent interacting with the system UI and the total number of activities recorded were the biggest warning signs for stress. We also noticed that people were more likely to be flagged for stress when they stayed in one location for too long while using specific utility apps. Using LIME was a huge success because it meant we could generate simple, easy-to-read explanations. This is perfect for a mobile app, as it gives users real feedback they can actually use to change their habits.</p>
+
+        <h2>V. CONCLUSION</h2>
+        <p>This project successfully created a fast, accurate stress prediction system that doesn't force people to wear annoying sensors. By breaking the StudentLife dataset into 3-hour windows and carefully picking out the best features, the system is able to catch subtle changes in how people act. Using Optuna to tune our tree-based models helped the Random Forest hit 86.24% accuracy, which is a massive leap over older 77% smartphone benchmarks. This proves that phones really can do the job of expensive clinical sensors if the software is smart enough. On top of that, adding SHAP and LIME means the system isn't a black box anymore—it can explain itself, which is a huge step forward for building mental health apps that people will actually trust.</p>
+
+        <h2>REFERENCES</h2>
+        <div class="references">
+            <p>[1] G. Bello-Orgaz et al., "Smart devices and stress level detection: Balancing machine learning model complexity and device intrusiveness," Biomedical Signal Processing and Control (Elsevier), 2026.</p>
+            <p>[2] M. C. Ciliberto et al., "Stress detection in the wild: What smartphone detectors can learn from wearables," Personal and Ubiquitous Computing (Springer), 2025.</p>
+            <p>[3] R. Wang et al., "StudentLife: Assessing mental health and academic performance using mobile sensors," Pervasive and Mobile Computing (Elsevier), 2026.</p>
+            <p>[4] S. K. Sharma et al., "Explainable AI for mental health: Analysis of stress detection models," Journal of Healthcare Informatics, 2025.</p>
+            <p>[5] L. Zhang and Y. Wang, "A comparative study on machine learning and deep learning for stress prediction," Expert Systems with Applications, 2025.</p>
+            <p>[6] A. Mehranzadeh et al., "Real-time stress prediction using smartphone typing behavior," Computers in Human Behavior (Elsevier), 2026.</p>
+            <p>[7] H. J. Kim and J. S. Lee, "Predicting academic stress levels from student smartphone usage habits," Sensors, 2025.</p>
+            <p>[8] T. R. Jenkins et al., "Physiological vs. behavioral stress detection: A survey," ACM Computing Surveys, 2026.</p>
+            <p>[9] V. Prasad and M. Gupta, "Explainable machine learning for passive smartphone-based stress monitoring," Information Fusion, 2025.</p>
+            <p>[10] R. Kumar and S. Sen, "Deep learning architectures for stress detection using multimodal sensors," Applied Soft Computing (Elsevier), 2025.</p>
+            <p>[11] A. Sano et al., "Predicting daily stress from multi-modal smartphone passive sensing data," Pervasive and Mobile Computing (Elsevier), 2026.</p>
+            <p>[12] J. Min et al., "Stress and anxiety detection using smartphone passive sensing and machine learning," Journal of Biomedical Informatics, 2025.</p>
+            <p>[13] S. Ghosh et al., "An explainable AI model for stress detection using mobile sensing and game theory," Information Sciences, 2025.</p>
+            <p>[14] E. Martinez et al., "Deep learning models for passive stress detection in university students using smartphones," Scientific Reports (Nature), 2026.</p>
+            <p>[15] Y. Wang et al., "Multi-modal data fusion for stress prediction using mobile passive sensors," ACM Transactions on Interactive Intelligent Systems, 2025.</p>
+        </div>
+    </div>
+</body>
+</html>

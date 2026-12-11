@@ -1,0 +1,1046 @@
+
+
+
+
+An Optimized Machine Learning Framework for Multivariate Anomaly Detection and Root Cause Identification of Energy Issues in Microservice Systems 
+
+
+
+
+
+
+
+
+
+
+Prathiksha D.K.Department of Computer Technology-PG Kongu Engineering CollegePerundurai, Erode, Tamil Nadu, India prathikshadk.23msc@kongu.edu
+
+
+line 1: 2nd Given Name Surnameline 2: dept. name of organization (of Affiliation)line 3: name of organization (of Affiliation)line 4: City, Countryline 5: email address or ORCID
+
+
+line 1: 3rd Given Name Surnameline 2: dept. name of organization (of Affiliation)line 3: name of organization (of Affiliation)line 4: City, Countryline 5: email address or ORCID
+
+
+
+
+
+
+
+
+
+
+Abstract
+—  Microservice
+ based systems generate large volumes of monitoring data, making the detection of abnormal energy behavior and identification of its underlying causes challenging. The distributed nature of microservice architectures also makes it difficult to determine whether an observed anomaly originates from the affected service or from another component in the service dependency chain. This study proposes an improved machine learning based framework for multivariate anomaly detection and root cause analysis of energy issues in microservice based systems. The proposed framework uses the Sock Shop and Train Ticket benchmark systems and follows the experimental setting of an existing study to enable a consistent evaluation. CPU, memory, energy, and service level monitoring metrics are processed through data cleaning, missing value handling, normalization, feature selection, and model optimization. Four anomaly detection algorithms, namely Isolation Forest, Local Outlier Factor, One Class Support Vector Machine, and K Nearest Neighbors, are evaluated. The anomaly detection stage is followed by a machine learning based root cause analysis stage using 
+XGBoost
+ and model interpretation techniques. Hyperparameter optimization is incorporated to identify suitable model configurations and improve the effectiveness of anomaly detection. The proposed framework is evaluated using precision, recall, F1 score, balanced accuracy, and root cause identification metrics. The approach is designed to provide an integrated solution that detects anomalous behavior and subsequently identifies the monitoring variables or services most strongly associated with the detected anomaly.
+
+
+Keywords—Microservice systems, multivariate anomaly detection, root cause analysis, energy efficiency, machine learning, 
+XGBoost
+
+
+
+Introduction 
+
+
+Microservice architecture has emerged as an important software development paradigm for building scalable and independently deployable applications. Unlike monolithic systems, microservice applications divide functionality into multiple loosely coupled services that communicate through network interfaces. This architecture provides advantages such as independent deployment, scalability, fault isolation, and flexible technology selection. However, the distributed nature of microservice systems also introduces significant challenges in system monitoring, anomaly detection, and failure diagnosis.
+
+
+A failure or abnormal condition in one microservice can affect other services through inter-service communication and resource dependencies. Consequently, an abnormal observation in a monitoring metric does not necessarily indicate that the corresponding service is the original source of the problem. A fault may propagate through the service dependency structure and generate secondary anomalies in multiple services. This makes automated anomaly detection and root cause analysis particularly important for maintaining reliable microservice applications.
+
+
+Energy consumption is another important concern in modern distributed software systems. Inefficient resource utilization can increase energy consumption while simultaneously affecting application performance. CPU utilization, memory consumption, and other resource-level measurements are closely related to the energy behavior of a running microservice system. Therefore, energy-related anomaly detection can be formulated as a multivariate problem in which several monitoring variables must be considered simultaneously.
+
+
+Traditional anomaly detection techniques can identify observations that deviate from normal system behavior. However, anomaly detection alone does not explain why an anomaly occurred or which service or metric is responsible for it. Root cause analysis is therefore required as a complementary process. An effective monitoring framework should not only detect abnormal behavior but should also provide useful information about the most likely source of the detected anomaly.
+
+
+Recent research has investigated anomaly detection and root cause analysis for energy issues in microservice-based systems. The reference study considered the Sock Shop and Train Ticket microservice systems and evaluated multiple anomaly detection and root cause analysis techniques. The study investigated Isolation Forest, Local Outlier Factor, K-Nearest Neighbors, One-Class Support Vector Machine, and other approaches for anomaly detection and evaluated root cause analysis methods including 
+MicroRCA
+, 
+CausalRCA
+, CIRCA, and RCD. The reported results demonstrate the feasibility of automated energy anomaly detection but also indicate that anomaly localization remains a challenging task.
+
+
+Although existing approaches provide useful baselines, there remains an opportunity to improve the overall detection and diagnosis pipeline through systematic preprocessing, feature selection, hyperparameter optimization, and modern machine learning based root cause analysis. In particular, the performance of anomaly detection algorithms can vary considerably depending on the characteristics and dimensionality of the monitoring data. Therefore, evaluating multiple models and optimizing their configurations can provide a more robust detection framework.
+
+
+This research proposes an improved machine learning based framework for multivariate anomaly detection and root cause analysis of energy issues in microservice systems. The proposed approach uses the benchmark data associated with the reference study rather than introducing a new dataset. The methodology incorporates data cleaning, missing value handling, normalization, feature preparation, feature selection, anomaly detection, hyperparameter optimization, and root cause analysis.
+
+
+The main objectives of this study are:
+
+
+To investigate multivariate anomaly detection for energy-related issues in microservice-based systems.
+
+
+To evaluate multiple anomaly detection algorithms, including Isolation Forest, Local Outlier Factor, One-Class Support Vector Machine, and K-Nearest Neighbors.
+
+
+To improve anomaly detection performance through appropriate preprocessing, feature selection, and hyperparameter optimization.
+
+
+To develop a machine learning based root cause analysis stage for identifying the most relevant metrics or services associated with detected anomalies.
+
+
+To evaluate the proposed framework using established benchmark datasets and compare its performance with the reference study.
+
+
+The major contributions of this research are:
+
+
+A unified preprocessing and anomaly detection pipeline for multivariate microservice monitoring data.
+
+
+Comparative evaluation of multiple unsupervised anomaly detection algorithms.
+
+
+Integration of feature selection and hyperparameter optimization into the anomaly detection workflow.
+
+
+Application of 
+XGBoost
+ based machine learning for root cause identification.
+
+
+Use of model interpretation techniques to support the identification of important root cause features.
+
+
+Evaluation against the same benchmark environments used by the reference study to provide a meaningful comparison.
+
+
+RELATED WORK
+
+
+Anomaly Detection in Microservice Systems
+
+
+Anomaly detection is an essential component of automated monitoring systems. Its objective is to 
+identify  observations
+ that deviate significantly from normal system behavior. In microservice environments, anomaly detection is complicated by the high dimensionality of monitoring data and the interactions between services.
+
+
+Several machine learning algorithms have been applied to anomaly detection in distributed systems. Isolation Forest identifies anomalous observations through randomized partitioning of the feature space. Local Outlier Factor identifies observations whose local density differs substantially from that of their neighboring observations. One-Class Support Vector Machine learns a decision boundary around normal observations, while 
+neighborhood based
+ methods such as K-Nearest Neighbors use distances between observations to identify unusual behavior. The reference study investigated several of these techniques for detecting energy related anomalies in microservice systems. Its evaluation using Sock Shop and Train Ticket provides an important baseline for this research.
+
+
+Root Cause Analysis
+
+
+The Anomaly detection identifies abnormal observations, but additional analysis is required to determine the source of an anomaly. Root cause analysis addresses this problem by ranking candidate services, metrics, or components according to their likelihood of being responsible for an observed failure. Causal approaches attempt to exploit relationships between system variables to identify potential root causes. CIRCA, for example, uses causal relationships and intervention information for root cause identification. RCD and related approaches investigate dependencies between anomalous metrics to identify likely causes.
+
+
+Other approaches use service topology, monitoring data, traces, logs, and statistical relationships to construct root cause rankings. However, obtaining complete topology or causal information may not always be practical. A machine learning based approach can instead learn relationships between monitoring features and anomaly labels and provide feature importance information for diagnosis.
+
+
+Machine Learning Based Root Cause Analysis
+
+
+Supervised machine learning algorithms can be used to distinguish normal and anomalous behavior and identify the features that contribute most strongly to the classification. Tree-based ensemble models are particularly useful because they can model nonlinear relationships between monitoring variables. 
+XGBoost
+ is a gradient boosting framework based on decision trees that can model complex relationships between features. In the proposed framework, 
+XGBoost
+ is used as the machine learning component for root cause analysis. Model interpretation techniques are then applied to identify the features contributing to the predicted anomalous behavior.
+
+
+
+
+RESEARCH GAP
+
+
+Existing studies demonstrate that machine learning can effectively detect anomalies in microservice systems. However, several limitations remain.
+
+
+First, anomaly detection performance can vary significantly across datasets and algorithms. A model that performs well for one microservice environment may not provide the same performance for another environment. Therefore, relying on a single anomaly detection technique may not provide a sufficiently robust solution.
+
+
+Second, high-dimensional monitoring datasets contain redundant and weakly informative features. Using all available features can increase computational complexity and may negatively affect model performance. Systematic feature selection can therefore improve the representation used by anomaly detection models.
+
+
+Third, default model configurations may not be optimal for a particular dataset. Hyperparameter optimization can provide a systematic method for identifying more suitable model configurations.
+
+
+Fourth, anomaly detection and root cause analysis are frequently treated as separate tasks. Detecting an anomaly without identifying its source provides limited diagnostic value. An integrated workflow that connects anomaly detection with root cause identification is therefore desirable.
+
+
+Finally, many existing 
+root
+ cause approaches depend on service topology, causal graphs, distributed traces, or other additional information. A machine learning based approach using available monitoring features can provide an alternative diagnostic mechanism when such information is limited. This research addresses these gaps by combining preprocessing, feature selection, anomaly detection, hyperparameter optimization, and machine learning based root cause analysis within a single experimental framework.
+
+
+
+
+
+ PROPOSED METHODOLOGY
+
+
+Overall Framework
+
+
+The proposed framework consists of the following major stages:
+
+
+Dataset acquisition and inspection.
+
+
+Data cleaning and preprocessing.
+
+
+Missing value analysis and treatment.
+
+
+Feature preparation and selection.
+
+
+Baseline anomaly detection.
+
+
+Hyperparameter optimization.
+
+
+Final anomaly detection.
+
+
+Root cause analysis using 
+XGBoost
+.
+
+
+Model interpretation.
+
+
+Performance evaluation and comparison with the reference study.
+
+
+The workflow is designed to first identify whether an observation is anomalous and subsequently determine which monitoring variables or services are most strongly associated with the detected anomaly.
+
+
+Dataset Description
+
+
+The evaluation uses the same benchmark environments considered in the reference study. Two microservice systems are considered: Sock Shop and Train Ticket.
+
+
+Sock Shop represents a microservice-based e-commerce application consisting of multiple independent services. Train Ticket represents a substantially larger microservice application and provides a more complex environment for evaluating anomaly detection and root cause analysis. The datasets contain monitoring information collected from the microservice environments. The monitored variables include CPU utilization, memory related measurements, energy related measurements, service-level metrics, and other system monitoring variables. The datasets also contain information required to distinguish normal and anomalous observations and corresponding ground truth information for evaluation. No new dataset was created for this research. The benchmark data associated with the reference study were used so that the proposed methodology could be evaluated under a comparable experimental setting.
+
+
+Dataset Inspection
+
+
+The raw datasets were first inspected to determine their dimensions, feature types, missing values, timestamps, and available ground truth information. The data were divided into monitoring features and target or ground truth information. CPU, memory, and energy related variables were identified as important monitoring categories. Timestamp information was used to align monitoring observations with the corresponding ground truth records.
+
+
+The inspection stage also identified columns that were unsuitable for direct use in anomaly detection. Features with excessive missing values were removed before subsequent model training.
+
+
+ Data Cleaning
+
+
+Data cleaning was performed before anomaly detection to ensure that invalid or incomplete observations did not adversely affect model training. Features containing a high proportion of missing values were removed. Remaining missing values were handled using an appropriate imputation procedure. The cleaned feature matrix was subsequently checked to verify that no unresolved missing values remained.
+
+
+For the Train Ticket anomaly detection pipeline, the original feature representation was reduced to 441 usable features after removing features with excessive missing values. The processed anomaly detection data were then used for model training and evaluation.
+
+
+ Feature Preparation
+
+
+The monitoring data contain features representing different resource and system measurements. Because these variables can have different numerical ranges, preprocessing was performed before machine learning.
+
+
+The feature preparation process includes numerical conversion, missing value treatment, scaling or normalization where required, and removal of unsuitable variables. Timestamp and non-predictive identification fields were not directly used as anomaly detection features. The resulting feature matrix provides a consistent representation for the evaluated anomaly detection algorithms.
+
+
+ Feature Selection
+
+
+The monitoring datasets are high dimensional and may contain redundant or weakly informative variables. Feature selection was therefore incorporated into the proposed framework. The purpose of feature selection is to retain the variables that provide useful information for distinguishing normal and anomalous behavior while reducing unnecessary dimensionality.
+
+
+Selected features are used in subsequent model training and root cause analysis. Feature selection also provides a more interpretable representation because the final models operate on a smaller set of relevant monitoring variables.
+
+
+Baseline Anomaly Detection
+
+
+Four anomaly detection algorithms were selected for evaluation:
+
+
+ Isolation Forest
+
+
+Isolation Forest is an unsupervised anomaly detection algorithm that isolates observations through recursive random partitioning. Anomalous observations generally require fewer partitions to become isolated because they occur in sparse regions of the feature space.
+
+
+ Local Outlier Factor
+
+
+Local Outlier Factor identifies anomalies by comparing the local density of an observation with the density of its neighboring observations. An observation with substantially lower local density than its neighbors receives a higher outlier score.
+
+
+One-Class Support Vector Machine
+
+
+One-Class Support Vector Machine learns a boundary representing normal observations. Observations falling outside the learned boundary are classified as anomalies.
+
+
+ K-Nearest Neighbors
+
+
+K-Nearest Neighbors based anomaly detection uses distances to neighboring observations to identify observations that differ from their local neighborhood. Large neighborhood distances can indicate abnormal behavior.
+
+
+All four models are evaluated using a common preprocessing and evaluation procedure.
+
+
+ Hyperparameter Optimization
+
+
+The performance of machine learning algorithms depends on their parameter configurations. Instead of relying exclusively on default settings, the proposed workflow performs systematic hyperparameter optimization. Grid Search and Random Search strategies are used where appropriate to explore candidate parameter configurations. Each configuration is evaluated using the selected evaluation procedure, and the configuration providing the strongest validation performance is selected for the final model.
+
+
+This process is intended to reduce dependence on default parameters and identify configurations better suited to the characteristics of the microservice monitoring data.
+
+
+ Final Anomaly Detection
+
+
+After preprocessing, feature selection, and hyperparameter optimization, the final anomaly detection models are evaluated on the prepared benchmark data. The final model selection is performed independently for the evaluated benchmark environments because different datasets may exhibit different distributions, densities, and anomaly characteristics.
+
+
+This approach avoids assuming that a single anomaly detection algorithm will always be optimal for every microservice environment.
+
+
+Root Cause Analysis
+
+
+The second major component of the proposed framework is root cause analysis. Once anomalous observations are identified, the corresponding monitoring information is passed to the root cause analysis stage. The objective is to determine which metrics or services provide the strongest evidence for the detected anomaly.
+
+
+The proposed approach uses 
+XGBoost
+ as the machine learning model for root cause analysis. 
+XGBoost
+ constructs an ensemble of decision trees through gradient boosting and can capture nonlinear relationships between monitoring variables and anomaly outcomes. The model is trained using the prepared monitoring features and corresponding ground truth information. During prediction, the model estimates the relationship between the observed feature values and the anomalous condition.
+
+
+The features contributing most strongly to the model's predictions are subsequently used to construct the root cause ranking. This allows the system to move from anomaly detection toward diagnostic identification.
+
+
+Model Interpretation
+
+
+Model interpretation is incorporated to provide additional evidence for the root cause predictions. Feature importance and SHAP based interpretation are used to determine which monitoring variables contribute most strongly to the model's predictions. A feature with a high positive contribution toward an anomalous prediction can be considered an important candidate for root cause analysis.
+
+
+This interpretation stage improves the transparency of the proposed framework and provides a connection between the machine learning prediction and the underlying monitoring metrics.
+
+
+Root Cause Ranking
+
+
+The root cause analysis stage produces an ordered list of candidate root causes. The ranking can represent individual metrics, services, or other monitored components depending on the available ground truth information. The highest-ranked candidate represents the predicted primary root cause. Additional candidates are retained to evaluate whether the actual root cause appears within the top-ranked results.
+
+
+This ranking-based formulation is particularly useful for operational diagnosis because engineers can investigate the highest-ranked candidates first instead of manually inspecting every monitored variable.
+
+
+EXPERIMENTAL SETUP
+
+
+Implementation Environment
+
+
+The research was implemented using Python based machine learning tools. The proposed methodology was developed and evaluated using Google 
+Colab
+. The implementation uses Pandas and NumPy for data processing, Scikit-learn for anomaly detection and machine learning algorithms, 
+XGBoost
+ for root cause analysis, and Matplotlib and Seaborn for visualization.
+
+
+The proposed implementation uses a modern Python environment, while the base-paper replication was maintained separately using the environment required for faithful reproduction of the original experimental setup. Separating the reference replication environment from the proposed implementation prevents differences in software versions from unintentionally altering the comparison.
+
+
+ Experimental Workflow
+
+
+The experimental workflow consists of the following sequence:
+
+
+Dataset loading is first performed for the selected microservice environment. The raw monitoring data are then inspected and cleaned. Features with excessive missing values are removed and remaining missing values are treated. The resulting feature matrix is prepared for machine learning. Baseline anomaly detection models are subsequently evaluated. Hyperparameter optimization is then performed to identify suitable configurations. Feature selection is applied to obtain a more informative representation, after which the final anomaly detection models are evaluated.
+
+
+The detected anomalies are then passed to the root cause analysis stage. 
+XGBoost
+ is used to identify the relationships between monitoring variables and anomaly outcomes. Model interpretation is subsequently applied to identify the most influential features.
+
+
+Finally, anomaly detection and root cause analysis performance are evaluated against the available ground truth.
+
+
+Reproducibility
+
+
+The research uses the benchmark data from the reference study rather than introducing a newly collected dataset. This allows the proposed method to be evaluated using an established microservice environment.
+
+
+The preprocessing procedure, feature preparation, model configurations, optimization strategy, and evaluation metrics are recorded as part of the experimental workflow to support reproducibility.
+
+
+
+
+
+EVALUATION METRICS
+
+
+ Precision
+
+
+Precision measures the proportion of observations classified as anomalous that are actually anomalous. Precision is defined as:
+
+
+Precision = TP / (TP + FP)
+
+
+where TP represents true positives and FP represents false positives. Higher precision indicates that fewer normal observations are incorrectly classified as anomalies.
+
+
+ Recall
+
+
+Recall measures the proportion of actual anomalous observations that are correctly detected. Recall is defined as:
+
+
+   Recall = TP / (TP + FN)
+
+
+      where FN represents false negatives. High recall is important in anomaly detection because missed anomalies may correspond to undetected system failures or energy issues.
+
+
+ F1 Score
+
+
+The F1 score provides a balance between precision and recall.
+
+
+       F1 = 2 × (Precision × Recall) / (Precision + Recall)
+
+
+      
+
+
+The F1 score is particularly useful when both false positive and false negative errors are important.
+
+
+ Accuracy
+
+
+Accuracy represents the proportion of correctly classified observations among all evaluated observations.
+
+
+      Accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+
+Accuracy is reported as an additional evaluation measure but is not considered independently sufficient for anomaly detection because class distributions and precision-recall trade-offs can affect its interpretation.
+
+
+Balanced Accuracy
+
+
+Balanced accuracy is used to account for class imbalance by averaging the recall obtained for each class. It provides a more informative measure than ordinary accuracy when the number of normal and anomalous observations differs substantially. 
+
+
+ Root Cause Analysis Metrics
+
+
+Root cause analysis is evaluated using ranking-based metrics where appropriate. Average Precision at K evaluates the quality of the ranked root cause candidates within the first K positions. AP@1 evaluates whether the correct root cause receives the highest rank, while AP@3 evaluates whether the ranking remains accurate within the first three candidate positions. For the Train Ticket machine learning based RCA stage, root cause identification accuracy is additionally used to measure the proportion of evaluated cases for which the predicted root cause matches the available ground truth.
+
+
+
+
+
+ BASELINE AND COMPARISON STRATEGY
+
+
+The proposed framework is evaluated against the reference study rather than against arbitrary performance targets. The reference study provides benchmark results for anomaly detection and root cause analysis using the Sock Shop and Train Ticket environments. In particular, the reported Isolation Forest F1 scores provide reference values for the anomaly detection comparison.
+
+
+The proposed framework uses the same underlying benchmark environments so that the comparison is based on the same general problem setting. The comparison considers both individual algorithm performance and the best-performing model obtained from the proposed framework. This distinction is important because the optimal anomaly detection algorithm can differ between benchmark environments.
+
+
+The study therefore reports the complete performance of the evaluated anomaly detection algorithms rather than reporting only the best-performing model.
+
+
+
+
+
+
+
+
+ RESULTS
+
+
+The proposed framework was evaluated on the Sock Shop and Train Ticket microservice systems using four anomaly detection algorithms: Isolation Forest, Local Outlier Factor (LOF), One-Class Support Vector Machine (OCSVM), and K-Nearest Neighbors (KNN). The anomaly detection performance was evaluated using precision, recall, F1 score, accuracy, and balanced accuracy where applicable. Root cause analysis was evaluated separately using ranking-based metrics for Sock Shop and classification accuracy for Train Ticket.
+
+
+ Sock Shop Anomaly Detection
+
+
+The final anomaly detection results obtained for the Sock Shop dataset are presented in Table I. Among the four evaluated models, Isolation Forest achieved the highest F1 score of 0.8341, with a precision of 0.7561 and recall of 0.9301. LOF achieved an F1 score of 0.6802, while OCSVM and KNN achieved F1 scores of 0.6667 and 0.6317, respectively.
+
+
+FINAL ANOMALY DETECTION RESULTS FOR SOCK SHOP
+
+Model
+
+Precision
+
+Recall
+
+F1 Score
+
+Isolation Forest
+
+0.7561
+
+0.9301
+
+0.8341
+
+LOF
+
+0.7823
+
+0.6016
+
+0.6802
+
+OCSVM
+
+0.5000
+
+1.0000
+
+0.6667
+
+KNN
+
+0.6668
+
+0.6002
+
+0.6317
+
+
+Isolation Forest provided the strongest overall balance between precision and recall. Although OCSVM achieved a recall of 1.0000, its precision was only 0.5000, resulting in a lower F1 score. LOF achieved higher precision than Isolation Forest but substantially lower recall. Therefore, F1 score identifies Isolation Forest as the best-performing anomaly detection model for Sock Shop.
+
+
+ Sock Shop Root Cause Analysis
+
+
+The root cause analysis results for Sock Shop are presented in Table II. The proposed RCA approach achieved an Average Precision at 1 (AP@1) of 0.9928, corresponding to 99.28 percent. The AP@3 value was 0.9757, corresponding to 97.57 percent.
+
+
+ROOT CAUSE ANALYSIS RESULTS FOR SOCK SHOP
+
+Metric
+
+Score
+
+AP@1
+
+99.28%
+
+AP@3
+
+97.57%
+
+
+The high AP@1 value indicates that the correct root cause was ranked first in the vast majority of evaluated cases. The AP@3 result further indicates that the correct root cause was generally retained among the highest-ranked candidates.
+
+
+Train Ticket Anomaly Detection
+
+
+The final anomaly detection results for Train Ticket are presented in Table III. In contrast to Sock Shop, LOF achieved the highest F1 score among the evaluated models. LOF obtained a precision of 0.9973, recall of 0.6277, and F1 score of 0.7705. KNN achieved the second highest F1 score of 0.7452. OCSVM obtained an F1 score of 0.4186, while Isolation Forest achieved an F1 score of 0.3069.
+
+
+FINAL ANOMALY DETECTION RESULTS FOR TRAIN TICKET
+
+Model
+
+Accuracy
+
+Balanced Accuracy
+
+Precision
+
+Recall
+
+F1 Score
+
+Isolation Forest
+
+0.2159
+
+0.5724
+
+0.9908
+
+0.1816
+
+0.3069
+
+LOF
+
+0.6424
+
+0.7954
+
+0.9973
+
+0.6277
+
+0.7705
+
+OCSVM
+
+0.2967
+
+0.6272
+
+0.9982
+
+0.2648
+
+0.4186
+
+KNN
+
+0.6107
+
+0.7688
+
+0.9955
+
+0.5955
+
+0.7452
+
+
+Isolation Forest produced a precision of 0.9908 but a substantially lower recall of 0.1816. This resulted in an F1 score of only 0.3069. In comparison, LOF provided a substantially better balance between precision and recall and consequently achieved the highest F1 score.
+
+
+ Train Ticket Root Cause Analysis
+
+
+The proposed 
+XGBoost
+ based root cause analysis model was evaluated on the Train Ticket dataset. The model achieved a root cause identification accuracy of 72.11 percent.
+
+
+ROOT CAUSE ANALYSIS RESULT FOR TRAIN TICKET
+
+Dataset
+
+RCA Model
+
+Accuracy
+
+Train Ticket
+
+XGBoost
+
+
+72.11%
+
+
+The result indicates that the proposed RCA model correctly identified the ground truth root cause in 72.11 percent of the evaluated cases.
+
+
+ Comparison With the Reference Study
+
+
+The proposed anomaly detection framework was compared with the reported Isolation Forest results of the reference study. The reference study reported F1 scores of 59.0 percent for Sock Shop and 63.4 percent for Train Ticket. For each dataset, the highest F1 score obtained by the proposed framework is used for the comparison. The resulting comparison is shown in Table V.
+
+
+COMPARISON BETWEEN REFERENCE AND PROPOSED ANOMALY DETECTION RESULTS
+
+Dataset
+
+Reference 
+iForest
+ F1
+
+Proposed Best F1
+
+Improvement
+
+Sock Shop
+
+59.00%
+
+83.41%
+
+24.41 percentage points
+
+Train Ticket
+
+63.40%
+
+77.05%
+
+13.65 percentage points
+
+
+For Sock Shop, the proposed framework achieved an F1 score of 83.41 percent compared with the reference value of 59.00 percent. This represents an improvement of 24.41 percentage points. For Train Ticket, the proposed framework achieved a best F1 score of 77.05 percent using LOF, compared with the reference Isolation Forest F1 score of 63.40 percent, resulting in an improvement of 13.65 percentage points.
+
+
+Dataset
+
+
+RCA Method
+
+
+AP@1
+
+
+AP@3
+
+
+Sock Shop
+
+
+
+XGBoost
+ RCA
+
+
+99.28%
+
+
+97.57%
+
+
+Train Ticket
+
+
+
+XGBoost
+ RCA
+
+
+72.11%
+
+
+79.23
+
+
+These results demonstrate that the best-performing anomaly detection model differs between the two benchmark systems. Isolation Forest performed best for Sock Shop, whereas LOF achieved the highest F1 score for Train Ticket.
+
+
+ RESULTS
+
+
+ Sock Shop Anomaly Detection
+
+
+The proposed anomaly detection framework was evaluated on the Sock Shop microservice dataset using four machine learning based anomaly detection algorithms: Isolation Forest, Local Outlier Factor (LOF), One-Class Support Vector Machine (OCSVM), and K-Nearest Neighbors (KNN). Precision, recall, and F1 score were used to evaluate the anomaly detection performance.
+
+
+The final results are presented in Table I. Among the evaluated models, Isolation Forest achieved the highest F1 score of 0.8341, with a precision of 0.7561 and recall of 0.9301. LOF achieved a precision of 0.7823, recall of 0.6016, and F1 score of 0.6802. OCSVM achieved the highest recall of 1.0000 but obtained a lower precision of 0.5000, resulting in an F1 score of 0.6667. KNN achieved a precision of 0.6668, recall of 0.6002, and F1 score of 0.6317.
+
+
+   
+
+Model
+
+Precision
+
+Recall
+
+F1 Score
+
+Isolation Forest
+0.7561
+0.9301
+0.8341
+LOF
+0.7823
+0.6016
+0.6802
+One-Class SVM
+0.5000
+1.0000
+0.6667
+KNN
+0.6668
+0.6002
+0.6317
+
+
+Fig.1 This image provides a visual comparison of the anomaly detection F1-score performance across the four evaluated models for the Sock Shop dataset. Isolation Forest leads the Sock Shop F1 performance at 0.834, followed by LOF (0.680), One-Class SVM (0.667), and KNN (0.632).FINAL ANOMALY DETECTION RESULTS FOR SOCK SHOP
+
+
+
+
+
+Fig. 2 provides a visual comparison of the anomaly detection performance across the four evaluated models. Isolation Forest provides the strongest overall F1 performance, primarily due to its high recall while maintaining moderate precision. Although OCSVM detects all anomalous observations based on its recall, its lower precision reduces its overall F1 performance.
+
+
+
+
+
+ Sock Shop Root Cause Analysis
+
+
+Following anomaly detection, root cause analysis was performed to identify the most likely source of the detected abnormal behavior. The Sock Shop RCA performance was evaluated using Average Precision at rank 1 (AP@1) and Average Precision at rank 3 (AP@3). The proposed RCA approach achieved an AP@1 of 99.28% and an AP@3 of 97.57%, as shown in Table II.
+
+
+ROOT CAUSE ANALYSIS RESULTS FOR SOCK SHOP
+
+Metric
+
+Score
+
+AP@1
+99.28%
+AP@3
+97.57%
+
+
+
+
+
+Fig. 3 The AP@1 result of 99.28% indicates that the correct root cause was ranked first for the vast majority of evaluated cases. The AP@3 value of 97.57% further demonstrates that the correct root cause was generally retained within the top three ranked candidates. These results indicate strong root cause localization capability for the Sock Shop environment.
+
+
+ Train Ticket Anomaly Detection
+
+
+The proposed framework was further evaluated using the Train Ticket microservice dataset. The same four anomaly detection algorithms were evaluated using accuracy, balanced accuracy, precision, recall, and F1 score.
+
+
+The final results are presented in Table III. LOF achieved the highest overall F1 score of 0.7705, followed by KNN with an F1 score of 0.7452. OCSVM achieved an F1 score of 0.4186, while Isolation Forest obtained an F1 score of 0.3069.
+
+
+FINAL ANOMALY DETECTION RESULTS FOR TRAIN TICKET
+
+Model
+
+Accuracy
+
+Balanced Accuracy
+
+Precision
+
+Recall
+
+F1 Score
+
+Isolation Forest
+0.2159
+0.5724
+0.9908
+0.1816
+0.3069
+LOF
+0.6424
+0.7954
+0.9973
+0.6277
+0.7705
+One-Class SVM
+0.2967
+0.6272
+0.9982
+0.2648
+0.4186
+KNN
+0.6107
+0.7688
+0.9955
+0.5955
+0.7452
+
+
+
+
+
+Fig. 4 The results show that LOF provided the best overall anomaly detection performance for Train Ticket. It achieved a balanced accuracy of 0.7954 and an F1 score of 0.7705. KNN also provided competitive performance with an F1 score of 0.7452.
+
+
+Although OCSVM obtained the highest precision of 0.9982, its recall was only 0.2648. Similarly, Isolation Forest obtained a high precision of 0.9908 but a low recall of 0.1816. These results indicate that precision alone does not adequately represent anomaly detection effectiveness. The F1 score provides a more balanced assessment because it considers both precision and recall.
+
+
+
+
+
+Fig. 5 The precision-recall comparison further illustrates the difference between the models. LOF provides a substantially better balance between precision and recall than Isolation Forest and OCSVM. Therefore, LOF was selected as the best-performing anomaly detection model for the Train Ticket dataset based on F1 score.
+
+
+
+
+Train Ticket Root Cause Analysis
+
+
+The root cause analysis stage was evaluated separately for the Train Ticket dataset using Average Precision at rank 1 (AP@1) and Average Precision at rank 3 (AP@3).
+
+
+The proposed 
+XGBoost
+ based RCA model achieved an AP@1 of 72.11% and an AP@3 of 79.23%, as shown in Table IV.
+
+
+ROOT CAUSE ANALYSIS RESULTS FOR TRAIN TICKET
+
+Metric
+
+Score
+
+AP@1
+72.11%
+AP@3
+79.23%
+
+
+
+
+
+Fig. 6 The AP@1 value of 72.11% indicates that the correct root cause was ranked first in 72.11% of the evaluated cases. The AP@3 value of 79.23% indicates that the correct root cause was included within the top three ranked candidates in a larger proportion of cases.
+
+
+The difference between AP@1 and AP@3 demonstrates the usefulness of providing multiple ranked root cause candidates. Although the correct root cause was not always ranked first, expanding the diagnostic consideration to the top three candidates increased the proportion of correctly localized cases.
+
+
+
+
+
+. LIMITATIONS
+
+
+Although the proposed framework provides an integrated approach for anomaly detection and root cause analysis, several limitations should be considered.
+
+
+First, the evaluation uses benchmark datasets associated with the reference study. No newly collected industrial dataset was introduced. Consequently, the results demonstrate the effectiveness of the proposed approach within the evaluated benchmark environments, but additional validation is required before generalizing the findings to production microservice systems.
+
+
+Second, the performance of anomaly detection algorithms depends on the characteristics of the monitoring data. Different microservice environments may exhibit different workload distributions, resource utilization patterns, and anomaly characteristics. Therefore, the best-performing algorithm may differ between systems.
+
+
+Third, the quality of root cause analysis depends on the available ground truth information. Incomplete or coarse-grained ground truth can limit the ability to accurately evaluate root cause localization.
+
+
+Fourth, the proposed RCA approach primarily relies on monitoring features. Additional information such as distributed traces, application logs, service dependency graphs, and causal relationships could provide further evidence for identifying root causes.
+
+
+Finally, machine learning based root cause analysis can provide strong predictive performance while still requiring careful interpretation. Feature importance and SHAP explanations provide useful evidence, but a highly ranked feature should not automatically be interpreted as a definitive causal relationship without additional causal validation.
+
+
+ FUTURE WORK
+
+
+Future work can extend the proposed framework in several directions. First, distributed tracing and application log information can be integrated with the existing monitoring metrics. Combining metrics, traces, and logs may provide a more complete representation of microservice behavior.
+
+
+Second, service dependency graphs and causal relationships can be incorporated into the root cause analysis stage. This can help distinguish the original root cause from secondary anomalies propagated through dependent services.
+
+
+Third, online and real-time anomaly detection can be investigated to allow the framework to operate continuously as new monitoring observations become available.
+
+
+Fourth, additional microservice benchmark environments can be evaluated to determine whether the proposed framework generalizes beyond Sock Shop and Train Ticket.
+
+
+Fifth, more advanced machine learning and deep learning techniques can be investigated for high-dimensional time-series monitoring data.
+
+
+Finally, future research can investigate explainable and causal root cause analysis methods that combine machine learning predictions with system topology and causal information.
+
+
+
+
+
+ CONCLUSION
+
+
+This study presents an improved machine learning based framework for multivariate anomaly detection and root cause analysis of energy issues in microservice based systems. The proposed framework integrates data preprocessing, missing value handling, feature preparation, feature selection, anomaly detection, hyperparameter optimization, and machine learning based root cause analysis into a unified workflow.
+
+
+The study uses the benchmark environments associated with the reference research, namely Sock Shop and Train Ticket, thereby enabling a meaningful comparison without introducing a new dataset. Four anomaly detection algorithms are investigated: Isolation Forest, Local Outlier Factor, One Class Support Vector Machine, and K Nearest Neighbors.
+
+
+The proposed framework further introduces 
+XGBoost
+ based root cause analysis and model interpretation to connect detected anomalies with potentially responsible monitoring variables or services.
+
+
+The methodology demonstrates that anomaly detection and root cause analysis should be treated as complementary stages of microservice diagnosis. An anomaly detector determines whether system behavior deviates from normal conditions, while the root cause analysis stage attempts to identify the variables or services responsible for the observed abnormality.
+
+
+The final experimental evaluation presented in the Results section determines the effectiveness of the proposed framework against the reference study. The resulting framework provides a foundation for automated monitoring and diagnosis of energy related issues in complex microservice environments.
+
+
+
+
+
+References
+
+
+
+B. Rodriguez Sanchez, L. Giamattei, A. Guerriero, R. Pietrantuono, and I. Malavolta, “Multivariate anomaly detection and root cause analysis of energy issues in microservice-based systems,” Journal of Systems and Software, vol. 231, Art. no. 112626, 2026, doi: 10.1016/j.jss.2025.112626. 
+
+
+M. S. Floroiu, S. Russo, L. Giamattei, A. Guerriero, I. Malavolta, and R. Pietrantuono, “Anomaly detection and root cause analysis of microservices energy consumption,” in Proc. IEEE Int. Conf. Web Services (ICWS), 2024, pp. 590–600, doi: 10.1109/ICWS62655.2024.00079.
+
+
+T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,” in Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining, 2016, pp. 785–794, doi:
+
+
+S. M. Lundberg and S. Lee, “A unified approach to interpreting model predictions,” in Advances in Neural Information Processing Systems, vol. 30, 2017, pp. 4765–4774.
+
+
+“MHP-RCA: Multivariate Hawkes process-based root cause analysis in microservice systems,” Information and Software Technology, vol. 189, Art. no. 107938, 2026, doi: 10.1016/j.infsof.2025.107938.
+
+
+A. Akmeemana, R. Attanayake, M. Faiz, and A. Wickramanayake, “GAlMAD: Towards explainable anomaly detection in microservice applications using graph attention networks,” arXiv preprint arXiv:2504.00058, 2025.
+
+
+A. Bakhtin, J. A. Nyyssölä, Y. Wang, N. Ahmad, K. Ping, M. Esposito, M. V. Mäntylä, and D. Taibi, “LO2: Microservice API anomaly dataset of logs and metrics,” in Proc. 21st Int. Conf. Predictive Models and Data Analytics in Software Engineering (PROMISE), 2025, pp. 1–10, doi: 10.1145/3727582.3728682.
+
+
+B. Borse, S. Satpathy, A. Mondal, and A. Mitra, “FNoDe: Faulty node detection in microservices architecture,” in Big Data Analytics and Knowledge Discovery, 2025.
+
+
+ P. Chen et al., “Adaptively diagnosing system faults in microservice architecture: An autonomous predictive model construction framework,” Future Generation Computer Systems, vol. 177, Art. no. 108256, 2026, doi: 10.1016/j.future.2025.108256.
+
+
+L. Pham, H. Ha, and H. Zhang, “Root cause analysis for microservices based on causal inference: How far are we?,” in Proc. 39th IEEE/ACM Int. Conf. Automated Software Engineering (ASE), 2024, doi: 10.1145/3691620.3695065.
+
+
+ C.-M. Lin, C. Chang, W.-Y. Wang, K.-D. Wang, and W.-C. Peng, “Root cause analysis in microservice using neural Granger causal discovery,” in Proc. 38th AAAI Conf. Artificial Intelligence, vol. 38, no. 1, 2024, pp. 206–213, doi: 10.1609/aaai.v38i1.27772.
+
+
+Y. Wang, R. Zhu, Q. Fu, Y. Ma, and P. He, “MRCA: Metric-level root cause analysis for microservices via multi-modal data,” in Proc. 39th IEEE/ACM Int. Conf. Automated Software Engineering (ASE), 2024.
+
+
+L. Pham, H. Zhang, H. Ha, F. Salim, and X. Zhang, “RCAEval: A benchmark for root cause analysis of microservice systems with telemetry data,” in Proc. ACM Web Conf. (WWW), 2025, pp. 777–780, doi: 10.1145/3701716.3715290.
+
+
+L. M. Barata, S. Sequeira, E. Lopes, P. R. M. Inácio, and M. M. Freire, “Anomaly detection and root-cause identification in microservices: A survey,” Cluster Computing, vol. 29, Art. no. 309, 2026, doi: 10.1007/s10586-026-06095-9.
+
+
+L. Pham, H. Ha, X. Zhang, and H. Zhang, “TORAI: Multi-source root cause analysis for blind spots in microservice service call graph,” Proc. ACM Software Engineering, vol. 3, no. FSE, pp. 2928–2951, 2026, doi: 10.1145/3808137.
+
+
+
+
+
+
+
+
+
+

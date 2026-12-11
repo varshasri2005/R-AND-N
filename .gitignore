@@ -1,0 +1,23 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Training / Build Artifacts & Temp Folders
+catboost_info/
+temp_extract/
+temp_docx*/
+scratch*/
+
+# Large Raw Third-Party Dataset Copies (exceeds GitHub recommended sizes)
+Stress-level-detection-main/
+Stress-level-detection-main (1)/
+Stress-level-detection-main (1).zip
+
+# OS / Office Lock Files
+~$*
+Thumbs.db
+desktop.ini
